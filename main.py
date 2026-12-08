@@ -20,18 +20,28 @@ TEXT = 'ROLE: You are a senior TypeScript engineer shipping production code. Bui
 assert 1 <= len(TEXT) <= MAX_CHARS and TEXT.strip()
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def write_entry(out_dir):
+    """Write TEXT to entry.txt in out_dir; return the output path."""
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
-    # Verify the written file round-trips byte-identically (catches any
-    # newline/encoding drift between the in-memory text and the entry file).
+    return out_path
+
+
+def verify_entry(out_path):
+    """Re-read entry.txt and confirm it round-trips byte-identically."""
     with open(out_path, "r", encoding="utf-8", newline="") as f:
         written = f.read()
     assert written == TEXT, "entry.txt does not match TEXT"
-    print(f"entry.txt written: {len(TEXT)} chars (limit {MAX_CHARS})")
+    return len(written)
+
+
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_path = write_entry(out_dir)
+    chars = verify_entry(out_path)
+    print(f"entry.txt written: {chars} chars (limit {MAX_CHARS})")
 
 
 if __name__ == "__main__":
